@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% from "_field.html" import field %}
+{% block title %}Create account{% endblock %}
+{% block body %}
+<section class="card narrow">
+  <h1>Create your account</h1>
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    {{ field('name', 'Name', form.get('name',''), 'text', errors, 'name') }}
+    {{ field('email', 'Email', form.get('email',''), 'email', errors, 'username') }}
+    {{ field('password', 'Password', '', 'password', errors, 'new-password', 'At least 8 characters.') }}
+    {{ field('confirm', 'Confirm password', '', 'password', errors, 'new-password') }}
+    <button class="btn primary" type="submit">Create account</button>
+  </form>
+  <p class="aside">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+</section>
+{% endblock %}

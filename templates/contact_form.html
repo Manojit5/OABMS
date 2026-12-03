@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% from "_field.html" import field %}
+{% block title %}{{ 'Edit contact' if editing else 'Add contact' }}{% endblock %}
+{% block body %}
+<section class="card narrow">
+  <h1>{{ 'Edit contact' if editing else 'Add contact' }}</h1>
+  {% if errors.get('duplicate') %}<p class="flash error" role="alert">{{ errors['duplicate'] }}</p>{% endif %}
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    {{ field('name', 'Name', form.get('name',''), 'text', errors, 'off', None, True) }}
+    {{ field('phone', 'Phone', form.get('phone') or '', 'tel', errors, 'off', 'A phone number or an email is required.') }}
+    {{ field('email', 'Email', form.get('email') or '', 'email', errors, 'off') }}
+    <div class="field {{ 'has-error' if errors.get('group_id') }}">
+      <label for="group_id">Group</label>
+      <select id="group_id" name="group_id">
+        <option value="">No group</option>
+        {% for gr in groups %}
+        <option value="{{ gr['id'] }}" {{ 'selected' if form.get('group_id')|string == gr['id']|string }}>{{ gr['name'] }}</option>
+        {% endfor %}
+      </select>
+      {% if errors.get('group_id') %}<small class="err">{{ errors['group_id'] }}</small>{% endif %}
+    </div>
+    <div class="actions">
+      <button class="btn primary" type="submit">{{ 'Save changes' if editing else 'Add contact' }}</button>
+      <a class="btn" href="{{ url_for('contact_view', cid=c['id']) if editing else url_for('contacts') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

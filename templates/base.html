@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Address Book{% endblock %} · OABMS</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="{{ url_for('contacts') if g.user else url_for('login') }}">Address Book</a>
+  {% if g.user %}
+  <nav class="top-nav" aria-label="Main">
+    <a href="{{ url_for('contacts') }}" {% if request.endpoint in ('contacts', 'contact_new', 'contact_view', 'contact_edit', 'contact_delete') %}aria-current="page"{% endif %}>Contacts</a>
+    <a href="{{ url_for('groups') }}" {% if request.endpoint in ('groups', 'group_delete') %}aria-current="page"{% endif %}>Groups</a>
+  </nav>
+  <form class="who" method="post" action="{{ url_for('logout') }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <span>{{ g.user['name'] }}</span>
+    <button class="btn quiet" type="submit">Log out</button>
+  </form>
+  {% endif %}
+</header>
+<main class="wrap">
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in msgs %}<p class="flash {{ cat }}" role="status">{{ msg }}</p>{% endfor %}
+  {% endwith %}
+  {% block body %}{% endblock %}
+</main>
+</body>
+</html>

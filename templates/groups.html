@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Groups{% endblock %}
+{% block body %}
+<section class="card">
+  <h1>Groups</h1>
+  <form class="inline" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label class="sr" for="name">New group name</label>
+    <input id="name" name="name" placeholder="New group, e.g. College" maxlength="50" {% if error %}aria-invalid="true"{% endif %}>
+    <button class="btn primary" type="submit">Create group</button>
+  </form>
+  {% if error %}<p class="err" role="alert">{{ error }}</p>{% endif %}
+
+  {% if groups %}
+  <ul class="grouptable">
+    {% for gr in groups %}
+    <li>
+      <form class="inline" method="post" action="{{ url_for('group_rename', gid=gr['id']) }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <label class="sr" for="g{{ gr['id'] }}">Rename {{ gr['name'] }}</label>
+        <input id="g{{ gr['id'] }}" name="name" value="{{ gr['name'] }}" maxlength="50" required>
+        <button class="btn" type="submit">Rename</button>
+      </form>
+      <a class="count-link" href="{{ url_for('contacts', group=gr['id']) }}">{{ gr['n'] }} {{ 'contact' if gr['n'] == 1 else 'contacts' }}</a>
+      <a class="btn danger" href="{{ url_for('group_delete', gid=gr['id']) }}">Delete</a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty"><h2>No groups yet</h2><p>Create groups like Family, Friends, College or Office to organise your contacts.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

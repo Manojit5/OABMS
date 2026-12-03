@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ err.code }}{% endblock %}
+{% block body %}
+<section class="card narrow">
+  <h1>{{ {400:'Request not accepted',403:'Access denied',404:'Not found'}.get(err.code, 'Error') }}</h1>
+  <p>{{ err.description }}</p>
+  <a class="btn" href="{{ url_for('contacts') if g.user else url_for('login') }}">Back to {{ 'contacts' if g.user else 'log in' }}</a>
+</section>
+{% endblock %}

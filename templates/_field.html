@@ -1,0 +1,10 @@
+{% macro field(name, label, value='', type='text', errors={}, autocomplete=None, hint=None, required=False) %}
+<div class="field {{ 'has-error' if errors.get(name) }}">
+  <label for="{{ name }}">{{ label }}</label>
+  <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ value if type != 'password' else '' }}"
+    {% if autocomplete %}autocomplete="{{ autocomplete }}"{% endif %} {{ 'required' if required }}
+    {% if errors.get(name) %}aria-invalid="true" aria-describedby="{{ name }}-err"{% endif %}>
+  {% if hint and not errors.get(name) %}<small>{{ hint }}</small>{% endif %}
+  {% if errors.get(name) %}<small class="err" id="{{ name }}-err">{{ errors[name] }}</small>{% endif %}
+</div>
+{% endmacro %}

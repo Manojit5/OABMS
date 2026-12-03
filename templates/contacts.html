@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Contacts{% endblock %}
+{% block body %}
+<div class="layout">
+  <aside class="side" aria-label="Groups">
+    <ul class="grouplist">
+      <li><a href="{{ url_for('contacts', q=q, sort=sort) }}" class="{{ 'on' if not group }}">All contacts <span>{{ total }}</span></a></li>
+      <li><a href="{{ url_for('contacts', q=q, sort=sort, group='none') }}" class="{{ 'on' if group == 'none' }}">Ungrouped <span>{{ ungrouped }}</span></a></li>
+      {% for gr in groups %}
+      <li><a href="{{ url_for('contacts', q=q, sort=sort, group=gr['id']) }}" class="{{ 'on' if group == gr['id']|string }}">{{ gr['name'] }} <span>{{ gr['n'] }}</span></a></li>
+      {% endfor %}
+    </ul>
+    <a class="small-link" href="{{ url_for('groups') }}">Manage groups</a>
+  </aside>
+
+  <section class="main">
+    <div class="bar">
+      <form class="search" method="get" role="search">
+        {% if group %}<input type="hidden" name="group" value="{{ group }}">{% endif %}
+        <label class="sr" for="q">Search contacts</label>
+        <input id="q" name="q" type="search" value="{{ q }}" placeholder="Search name, phone, email">
+        <label class="sr" for="sort">Sort</label>
+        <select id="sort" name="sort" onchange="this.form.submit()">
+          <option value="az" {{ 'selected' if sort != 'za' }}>Name A–Z</option>
+          <option value="za" {{ 'selected' if sort == 'za' }}>Name Z–A</option>
+        </select>
+        <button class="btn" type="submit">Search</button>
+      </form>
+      <a class="btn primary" href="{{ url_for('contact_new', group=group if group.isdigit() else None) }}">Add contact</a>
+    </div>
+
+    {% if rows %}
+    <ul class="rows">
+      {% for c in rows %}
+      <li>
+        <a class="row" href="{{ url_for('contact_view', cid=c['id']) }}">
+          <span class="avatar" aria-hidden="true">{{ c['name'][0]|upper }}</span>
+          <span class="who-name">{{ c['name'] }}</span>
+          <span class="meta">{{ c['phone'] or '' }}</span>
+          <span class="meta">{{ c['email'] or '' }}</span>
+          {% if c['group_name'] %}<span class="tag">{{ c['group_name'] }}</span>{% else %}<span></span>{% endif %}
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="count">{{ rows|length }} {{ 'contact' if rows|length == 1 else 'contacts' }}{% if q %} matching “{{ q }}”{% endif %}</p>
+    {% elif total == 0 %}
+    <div class="empty"><h2>Your address book is empty</h2><p>Add your first contact to get started.</p>
+      <a class="btn primary" href="{{ url_for('contact_new') }}">Add contact</a></div>
+    {% else %}
+    <div class="empty"><h2>No matching contacts</h2><p>Try a shorter search or choose a different group.</p>
+      <a class="btn" href="{{ url_for('contacts') }}">Clear search and filter</a></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
